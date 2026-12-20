@@ -1,0 +1,52 @@
+
+import { mockAnalyze } from "./mockAnalyzer";
+import { normalizeResult } from "../utils/normalizeResult";
+import { MAX_INPUT_CHARS } from "../utils/constants";
+
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? "http://localhost:3001/api/analyze" : "/api/analyze");
+
+export function getProvider() {
+  return "backend";
+}
+
+export async function analyze(type, text) {
+  const input = text.trim().slice(0, MAX_INPUT_CHARS);
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        type,
+        text: input,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server xatosi");
+    }
+
+    if (data.source !== "gemini") {
+      throw new Error("Gemini javobi tasdiqlanmadi");
+    }
+
+    return {
+      ...normalizeResult(data, input),
+      source: "gemini",
+    };
+  } catch (error) {
+    console.error("Backend xatosi:", error);
+
+    return {
+      ...mockAnalyze(type, input),
+      source: "mock",
+      warning: `AI xizmatiga ulanib bo'lmadi (${error.message}). Demo tahlil ko'rsatilmoqda.`,
+    };
+  }
+}
