@@ -12,7 +12,7 @@ const TONES = {
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
 const TAB_TO_CHECK = { sms: 'sms', link: 'url', contract: 'contract' };
 
-function Logo() {
+export function Logo() {
   return (
     <span className="flex h-8 w-8 items-center justify-center border border-lab bg-lab text-acid">
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -22,7 +22,7 @@ function Logo() {
   );
 }
 
-function LabNav() {
+export function LabNav({ check = false }) {
   return (
     <header className="sticky top-0 z-40 border-b-2 border-lab bg-paper">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-6 px-6">
@@ -32,12 +32,20 @@ function LabNav() {
           </Link>
           <span className={`hidden border border-lab-soft bg-paper-dim px-2.5 py-1 text-lab-muted lg:inline-block ${mono}`}>LAB // UZ-2026</span>
         </div>
-        <nav aria-label="Asosiy navigatsiya" className={`hidden items-center gap-8 md:flex ${mono} tracking-wider`}>
-          {LAB_NAV.map((l) => <a key={l.href} href={l.href} className="transition-colors hover:text-vermilion">[{l.n}] {l.label}</a>)}
-        </nav>
-        <Link to={ROUTES.CHECK} className={`inline-flex items-center gap-2 border-2 border-lab bg-acid px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-hard-sm transition-transform hover:translate-x-0.5 hover:translate-y-0.5 ${focus}`}>
-          Tekshirish <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        {!check && (
+          <nav aria-label="Asosiy navigatsiya" className={`hidden items-center gap-8 md:flex ${mono} tracking-wider`}>
+            {LAB_NAV.map((l) => <a key={l.href} href={l.href} className="transition-colors hover:text-vermilion">[{l.n}] {l.label}</a>)}
+          </nav>
+        )}
+        {check ? (
+          <Link to={ROUTES.HOME} className={`inline-flex items-center gap-2 border-2 border-lab bg-paper px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-hard-sm transition-transform hover:translate-x-0.5 hover:translate-y-0.5 ${focus}`}>
+            Bosh sahifa
+          </Link>
+        ) : (
+          <Link to={ROUTES.CHECK} className={`inline-flex items-center gap-2 border-2 border-lab bg-acid px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-hard-sm transition-transform hover:translate-x-0.5 hover:translate-y-0.5 ${focus}`}>
+            Tekshirish <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </header>
   );

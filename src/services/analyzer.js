@@ -1,4 +1,3 @@
-
 import { mockAnalyze } from "./mockAnalyzer";
 import { normalizeResult } from "../utils/normalizeResult";
 import { MAX_INPUT_CHARS } from "../utils/constants";
@@ -11,37 +10,30 @@ export function getProvider() {
   return "backend";
 }
 
-export async function analyze(type, text) {
+export async function analyze(type, text, file = null) {
   const input = text.trim().slice(0, MAX_INPUT_CHARS);
 
   try {
     const response = await fetch(API_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         type,
         text: input,
+        file: file ? { mimeType: file.mimeType, data: file.data } : undefined,
       }),
     });
 
     const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Server xatosi");
+    if (data.source !== "gemini") throw new Error("Gemini javobi tasdiqlanmadi");
 
-    if (!response.ok) {
-      throw new Error(data.error || "Server xatosi");
-    }
-
-    if (data.source !== "gemini") {
-      throw new Error("Gemini javobi tasdiqlanmadi");
-    }
-
-    return {
-      ...normalizeResult(data, input),
-      source: "gemini",
-    };
+    return { ...normalizeResult(data, input), source: "gemini" };
   } catch (error) {
     console.error("Backend xatosi:", error);
+
+    // Rasm yoki PDF ni demo tahlil o'qiy olmaydi, shuning uchun xatoni ko'rsatamiz
+    if (file) throw new Error(`Faylni tahlil qilib bo'lmadi (${error.message}). Birozdan keyin qayta urinib ko'ring.`);
 
     return {
       ...mockAnalyze(type, input),

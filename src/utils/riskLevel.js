@@ -1,30 +1,25 @@
 export function getRiskLevel(score) {
-  if (score <= 30) {
+  if (score <= 30)
     return {
-      key: 'low',
-      label: 'Past xavf',
-      text: 'text-green-700',
-      bar: 'bg-green-500',
-      box: 'border-green-200 bg-green-50',
-      badge: 'bg-green-100 text-green-800',
+      key: "low",
+      label: "Past xavf",
+      text: "text-lab",
+      bar: "bg-acid",
+      badge: "bg-acid text-lab border border-lab",
     };
-  }
-  if (score < 70) {
+  if (score < 70)
     return {
-      key: 'medium',
+      key: "medium",
       label: "O'rta xavf",
-      text: 'text-amber-700',
-      bar: 'bg-amber-500',
-      box: 'border-amber-200 bg-amber-50',
-      badge: 'bg-amber-100 text-amber-800',
+      text: "text-lab",
+      bar: "bg-gold",
+      badge: "bg-gold text-lab border border-lab",
     };
-  }
   return {
-    key: 'high',
-    label: 'Yuqori xavf',
-    text: 'text-red-700',
-    bar: 'bg-red-500',
-    box: 'border-red-200 bg-red-50',
-    badge: 'bg-red-100 text-red-800',
+    key: "high",
+    label: "Yuqori xavf",
+    text: "text-vermilion",
+    bar: "bg-vermilion",
+    badge: "bg-vermilion text-paper-card border border-vermilion",
   };
 }
