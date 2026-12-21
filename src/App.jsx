@@ -8,6 +8,7 @@ import { analyze } from './services/analyzer';
 import { loadHistory, saveCheck, deleteCheck, clearHistory } from './services/historyService';
 import { validateInput } from './utils/validators';
 import { prepareFile } from './utils/fileHelpers';
+import { MAX_INPUT_CHARS } from './utils/constants';
 
 export default function App() {
   const prefill = useLocation().state;
@@ -17,6 +18,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [attachment, setAttachment] = useState(null);
+  const [notice, setNotice] = useState('');
   const [history, setHistory] = useState(() => loadHistory());
   const resultRef = useRef(null);
 
@@ -53,9 +55,13 @@ export default function App() {
     try {
       const p = await prepareFile(file);
       if (p.kind === 'text') {
-        setTexts((prev) => ({ ...prev, [tab]: p.text }));
+        const full = p.text.trim();
+        setTexts((prev) => ({ ...prev, [tab]: full.slice(0, MAX_INPUT_CHARS) }));
+        setAttachment(null);
+        setNotice(full.length > MAX_INPUT_CHARS ? `Fayl uzun, birinchi ${MAX_INPUT_CHARS} belgi tekshiriladi.` : '');
       } else {
         setAttachment(p);
+        setNotice('');
       }
       setError('');
     } catch (e) {
@@ -84,7 +90,8 @@ export default function App() {
             <div className="border-b-2 border-lab p-6 lg:col-span-5 lg:border-b-0 lg:border-r-2 lg:p-8">
             <CheckForm
                 tab={tab}
-                onTabChange={(t) => { setTab(t); setError(''); if (t === 'url') setAttachment(null); }}
+                onTabChange={(t) => { setTab(t); setError(''); setNotice(''); if (t === 'url') setAttachment(null); }}
+                notice={notice}
                 value={texts[tab]}
                 onChange={(v) => setTexts((prev) => ({ ...prev, [tab]: v }))}
                 onSubmit={handleSubmit}
