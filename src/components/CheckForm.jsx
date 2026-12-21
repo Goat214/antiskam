@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Camera, FileText, Image as ImageIcon, Loader2, Microscope, Paperclip, X } from 'lucide-react';
 import { TABS } from '../utils/constants';
+import CameraCapture from './CameraCapture';
 
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt';
 
@@ -13,11 +14,16 @@ const SOURCES = [
 export default function CheckForm({ tab, onTabChange, value, onChange, onSubmit, loading, error, notice, attachment, onFile, onRemoveAttachment }) {
   const current = TABS.find((t) => t.id === tab);
   const [open, setOpen] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const inputs = { camera: useRef(null), photo: useRef(null), file: useRef(null) };
   const field = 'w-full border-2 border-lab bg-paper p-3 font-mono text-sm placeholder:text-lab-muted focus:border-cobalt focus:outline-none disabled:opacity-60';
 
   const choose = (id) => {
     setOpen(false);
+    if (id === 'camera' && navigator.mediaDevices?.getUserMedia) {
+      setCameraOpen(true);
+      return;
+    }
     inputs[id].current?.click();
   };
   const pick = (e) => {
@@ -43,8 +49,15 @@ export default function CheckForm({ tab, onTabChange, value, onChange, onSubmit,
       onPaste={handlePaste}
       onDrop={handleDrop}
       onDragOver={(e) => e.preventDefault()}
-      className="flex flex-col gap-4"
-    >
+      className="flex min-w-0 flex-col gap-4"
+      >
+        {cameraOpen && (
+          <CameraCapture
+            onClose={() => setCameraOpen(false)}
+            onCapture={(f) => { setCameraOpen(false); onFile(f); }}
+            onFallback={() => { setCameraOpen(false); inputs.camera.current?.click(); }}
+          />
+        )}
       <div role="tablist" className="grid grid-cols-3 gap-2">
         {TABS.map(({ id, label }) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} disabled={loading} onClick={() => onTabChange(id)}

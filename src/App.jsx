@@ -86,7 +86,7 @@ export default function App() {
             <p className="mt-3 max-w-xl text-lab-muted">SMS, havola yoki shartnomadagi firibgarlik va yashirin xavflarni toping.</p>
           </div>
 
-          <div className="grid border-2 border-lab bg-paper-card shadow-hard lg:grid-cols-12">
+          <div className="grid grid-cols-1 border-2 border-lab bg-paper-card shadow-hard lg:grid-cols-12">
             <div className="border-b-2 border-lab p-6 lg:col-span-5 lg:border-b-0 lg:border-r-2 lg:p-8">
             <CheckForm
                 tab={tab}
