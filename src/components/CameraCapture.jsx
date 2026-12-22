@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, X } from 'lucide-react';
+import { useLang } from '../i18n';
 
 export default function CameraCapture({ onCapture, onClose, onFallback }) {
+  const { t } = useLang();
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const [error, setError] = useState('');
@@ -26,8 +28,8 @@ export default function CameraCapture({ onCapture, onClose, onFallback }) {
       } catch (e) {
         if (!cancelled) {
           setError(e?.name === 'NotAllowedError'
-            ? 'Kameraga ruxsat berilmadi. Brauzer sozlamalaridan ruxsat bering.'
-            : "Kamerani ochib bo'lmadi.");
+            ? 'err.camDenied'
+            : 'err.camFail');
         }
       }
     })();
@@ -51,10 +53,10 @@ export default function CameraCapture({ onCapture, onClose, onFallback }) {
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Kamera" className="fixed inset-0 z-50 flex flex-col bg-lab text-paper">
+    <div role="dialog" aria-modal="true" aria-label={t('camera.title')} className="fixed inset-0 z-50 flex flex-col bg-lab text-paper">
       <div className="flex items-center justify-between p-4">
-        <span className="font-mono text-xs uppercase tracking-widest">Matnni kadrga oling</span>
-        <button type="button" onClick={onClose} aria-label="Yopish" className="p-2">
+        <span className="font-mono text-xs uppercase tracking-widest">{t('camera.title')}</span>
+        <button type="button" onClick={onClose} aria-label={t('camera.close')} className="p-2">
           <X className="h-6 w-6" aria-hidden="true" />
         </button>
       </div>
@@ -62,9 +64,9 @@ export default function CameraCapture({ onCapture, onClose, onFallback }) {
         <video ref={videoRef} muted playsInline className="h-full w-full object-contain" />
         {error && (
           <div className="absolute inset-x-4 top-4 border-2 border-vermilion bg-paper-card p-4 text-sm text-lab">
-            <p>{error}</p>
+            <p>{t(error)}</p>
             <button type="button" onClick={onFallback} className="mt-3 border-2 border-lab bg-acid px-4 py-2 font-mono text-xs font-bold uppercase">
-              Telefon kamerasi bilan olish
+              {t('camera.fallback')}
             </button>
           </div>
         )}
@@ -72,7 +74,7 @@ export default function CameraCapture({ onCapture, onClose, onFallback }) {
       <div className="flex justify-center p-6">
         <button type="button" onClick={capture} disabled={!ready}
           className="flex items-center gap-2 border-2 border-acid bg-acid px-8 py-3 font-mono text-sm font-bold uppercase text-lab disabled:opacity-40">
-          <Camera className="h-5 w-5" aria-hidden="true" /> Suratga olish
+          <Camera className="h-5 w-5" aria-hidden="true" /> {t('camera.shoot')}
         </button>
       </div>
     </div>

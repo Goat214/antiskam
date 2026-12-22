@@ -22,7 +22,7 @@ app.post("/api/analyze", async (req, res) => {
     res.status(out.status).json(out.body);
   } catch (error) {
     console.error("Analyze xatosi:", error.message);
-    res.status(500).json({ error: "Tahlilni bajarishda xatolik yuz berdi" });
+    res.status(500).json({ error: "Analysis failed" });
   }
 });
 

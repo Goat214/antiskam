@@ -1,15 +1,12 @@
 import { MAX_INPUT_CHARS } from './constants';
 
+// Xato bo'lsa { key, vars } qaytaradi (tarjima komponentda qilinadi)
 export function validateInput(type, text) {
-  const t = (text || '').trim();
-  if (!t) return 'Iltimos, avval tekshiriladigan matn yoki havolani kiriting.';
-  if (t.length > MAX_INPUT_CHARS)
-    return `Matn juda uzun (maksimum ${MAX_INPUT_CHARS} belgi). Kerakli qismini qisqartirib kiriting.`;
-  if (type === 'url' && !/\S+\.\S+/.test(t))
-    return "To'g'ri havola kiriting (masalan: https://example.uz).";
-  if (type === 'sms' && t.length < 8)
-    return "Matn juda qisqa. Kamida bir necha so'z kiriting.";
-  if (type === 'contract' && t.length < 40)
-    return "Shartnoma matni juda qisqa. Kamida bir necha band kiriting.";
+  const value = (text || '').trim();
+  if (!value) return { key: 'err.empty' };
+  if (value.length > MAX_INPUT_CHARS) return { key: 'err.tooLong', vars: { max: MAX_INPUT_CHARS } };
+  if (type === 'url' && !/\S+\.\S+/.test(value)) return { key: 'err.badUrl' };
+  if (type === 'sms' && value.length < 8) return { key: 'err.smsShort' };
+  if (type === 'contract' && value.length < 40) return { key: 'err.contractShort' };
   return null;
 }
