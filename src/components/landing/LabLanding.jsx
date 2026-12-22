@@ -5,6 +5,7 @@ import { ROUTES } from '../../routes/paths';
 import { useLang } from '../../i18n';
 import LangSwitch from '../LangSwitch';
 import { LAB_HREFS, SPEC } from '../../pages/landing/labContent';
+import logo from "../../images/antiskam_logo.png";
 
 const mono = 'font-mono text-xs uppercase tracking-widest';
 const TONES = {
@@ -16,10 +17,12 @@ const TAB_TO_CHECK = { sms: 'sms', link: 'url', contract: 'contract' };
 
 export function Logo() {
   return (
-    <span className="flex h-8 w-8 items-center justify-center border border-lab bg-lab text-acid">
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="10" cy="10" r="6" /><path d="m21 21-6-6" /><path d="M6.5 11 9 8.5l1.5 1.5L13 7.5" />
-      </svg>
+    <span className="flex h-9 w-8 items-center justify-center overflow-hidden  text-acid">
+      <img
+        src={logo}
+        alt="AntiSkam AI"
+        className="h-full w-full object-contain"
+      />
     </span>
   );
 }
@@ -32,6 +35,7 @@ export function LabNav({ check = false }) {
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
         <div className="flex items-center gap-4">
           <Link to={ROUTES.HOME} className={`inline-flex items-center gap-2.5 text-xl font-bold tracking-tight ${focus}`}>
+          
             <Logo /> ANTISKAM
           </Link>
           <span className={`hidden border border-lab-soft bg-paper-dim px-2.5 py-1 text-lab-muted xl:inline-block ${mono}`}>LAB // UZ-2026</span>
