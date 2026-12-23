@@ -1,4 +1,6 @@
 export const ROUTES = {
-    HOME: '/',
-    CHECK: '/check',
-  };
+  HOME: '/',
+  CHECK: '/check',
+  PRICING: '/pricing',
+  ADMIN: '/admin',
+};

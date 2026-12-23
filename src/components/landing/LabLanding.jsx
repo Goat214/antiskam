@@ -6,6 +6,7 @@ import { useLang } from '../../i18n';
 import LangSwitch from '../LangSwitch';
 import { LAB_HREFS, SPEC } from '../../pages/landing/labContent';
 import logo from "../../images/antiskam_logo.png";
+import AuthButton from '../AuthButton';
 
 const mono = 'font-mono text-xs uppercase tracking-widest';
 const TONES = {
@@ -32,13 +33,12 @@ export function LabNav({ check = false }) {
   const links = t('nav.links');
   return (
     <header className="sticky top-0 z-40 border-b-2 border-lab bg-paper">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-6 sm:px-6">
         <div className="flex items-center gap-4">
           <Link to={ROUTES.HOME} className={`inline-flex items-center gap-2.5 text-xl font-bold tracking-tight ${focus}`}>
-          
             <Logo /> ANTISKAM
           </Link>
-          <span className={`hidden border border-lab-soft bg-paper-dim px-2.5 py-1 text-lab-muted xl:inline-block ${mono}`}>LAB // UZ-2026</span>
+          
         </div>
         {!check && (
           <nav aria-label="Main" className={`hidden items-center gap-8 md:flex ${mono} tracking-wider`}>
@@ -46,13 +46,15 @@ export function LabNav({ check = false }) {
           </nav>
         )}
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link to={ROUTES.PRICING} className={`hidden ${mono} font-bold tracking-wider hover:text-vermilion md:inline`}>{t('auth.pricing')}</Link>
           <LangSwitch />
+          <AuthButton />
           {check ? (
-            <Link to={ROUTES.HOME} className={`inline-flex items-center border-2 border-lab bg-paper px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-hard-sm transition-transform hover:translate-x-0.5 hover:translate-y-0.5 sm:px-5 ${focus}`}>
+            <Link to={ROUTES.HOME} className={`hidden items-center border-2 border-lab bg-paper px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-hard-sm transition-transform hover:translate-x-0.5 hover:translate-y-0.5 sm:inline-flex ${focus}`}>
               {t('nav.home')}
             </Link>
           ) : (
-            <Link to={ROUTES.CHECK} className={`inline-flex items-center gap-2 border-2 border-lab bg-acid px-3 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-hard-sm transition-transform hover:translate-x-0.5 hover:translate-y-0.5 sm:px-5 ${focus}`}>
+            <Link to={ROUTES.CHECK} className={`hidden items-center gap-2 border-2 border-lab bg-acid px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider shadow-hard-sm transition-transform hover:translate-x-0.5 hover:translate-y-0.5 sm:inline-flex ${focus}`}>
               {t('nav.check')} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           )}
@@ -68,7 +70,10 @@ export function LabFooter() {
     <footer className="border-t-2 border-lab bg-paper-dim">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-6 py-5 font-mono text-xs md:flex-row md:justify-between">
         <span className="font-bold">{t('footer.brand')}</span>
-        <span className="text-lab-muted">{t('footer.copy')}</span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-lab-muted">
+          <Link to={ROUTES.PRICING} className="font-bold text-lab underline">{t('auth.pricing')}</Link>
+          {t('footer.copy')}
+        </span>
       </div>
     </footer>
   );

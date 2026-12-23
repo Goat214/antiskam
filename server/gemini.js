@@ -1,7 +1,9 @@
+import mammoth from "mammoth";
 import { SYSTEM_PROMPT, buildUserPrompt } from "./prompt.js";
 
 const MODEL = "gemini-3.5-flash-lite";
-const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf", DOCX];
 const LANGS = ["uz", "ru", "kg", "en"];
 const MAX_TEXT = 12000;
 const MAX_FILE_B64 = 4200000;
@@ -26,8 +28,18 @@ export async function analyzeRequest(body, key) {
 
   if (!key) return fail(500, "Gemini API key not found on server");
 
-  const parts = [{ text: buildUserPrompt(type, text, Boolean(file), lang) }];
-  if (file) parts.push({ inlineData: { mimeType: file.mimeType, data: file.data } });
+  // Word fayl serverda matnga aylantiriladi, qolgan fayllar Gemini'ga to'g'ridan-to'g'ri yuboriladi
+  let inputText = text;
+  let inlineFile = file;
+  if (file?.mimeType === DOCX) {
+    const { value } = await mammoth.extractRawText({ buffer: Buffer.from(file.data, "base64") });
+    inputText = value.trim().slice(0, MAX_TEXT);
+    inlineFile = null;
+    if (!inputText) return fail(422, "empty_docx");
+  }
+
+  const parts = [{ text: buildUserPrompt(type, inputText, Boolean(inlineFile), lang) }];
+  if (inlineFile) parts.push({ inlineData: { mimeType: inlineFile.mimeType, data: inlineFile.data } });
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`;
   const payload = JSON.stringify({

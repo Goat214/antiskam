@@ -1,30 +1,30 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import { analyzeRequest } from "./gemini.js";
+import { handleAdminGrant, handleAnalyze, handleMe } from "./handlers.js";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const GEMINI_KEY = process.env.GEMINI_API_KEY;
 
 app.use(cors());
 app.use(express.json({ limit: "6mb" }));
 
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", message: "Antiskam backend ishlayapti" });
-});
-
-app.post("/api/analyze", async (req, res) => {
+const route = (fn) => async (req, res) => {
   try {
-    const out = await analyzeRequest(req.body, GEMINI_KEY);
+    const out = await fn(req);
     res.status(out.status).json(out.body);
   } catch (error) {
-    console.error("Analyze xatosi:", error.message);
-    res.status(500).json({ error: "Analysis failed" });
+    console.error("Xatolik:", error.message);
+    res.status(500).json({ error: "Server error" });
   }
-});
+};
+
+app.get("/api/health", (req, res) => res.json({ status: "ok", message: "Antiskam backend ishlayapti" }));
+app.post("/api/analyze", route((req) => handleAnalyze(req.body, req.headers.authorization)));
+app.get("/api/me", route((req) => handleMe(req.headers.authorization)));
+app.post("/api/admin-grant", route((req) => handleAdminGrant(req.body, req.headers.authorization)));
 
 app.listen(PORT, () => {
   console.log(`Antiskam backend: http://localhost:${PORT}`);

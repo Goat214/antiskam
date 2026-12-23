@@ -3,6 +3,7 @@ import uz from './uz';
 import ru from './ru';
 import kg from './kg';
 import en from './en';
+import extra from './extra';
 
 export const LANGS = [
   { code: 'uz', short: 'UZ', label: "O'zbekcha" },
@@ -11,7 +12,14 @@ export const LANGS = [
   { code: 'en', short: 'EN', label: 'English' },
 ];
 
-const DICTS = { uz, ru, kg, en };
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const merge = (a, b) => {
+  const out = { ...a };
+  for (const k of Object.keys(b)) out[k] = isObj(a[k]) && isObj(b[k]) ? merge(a[k], b[k]) : b[k];
+  return out;
+};
+
+const DICTS = { uz: merge(uz, extra.uz), ru: merge(ru, extra.ru), kg: merge(kg, extra.kg), en: merge(en, extra.en) };
 const STORAGE_KEY = 'antiskam_lang';
 
 function detectLang() {

@@ -1,7 +1,7 @@
 const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp'];
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const MAX_PDF = 3 * 1024 * 1024;
-const MAX_DOCX = 5 * 1024 * 1024;
+const MAX_DOCX = 3 * 1024 * 1024;
 const MAX_TXT = 2 * 1024 * 1024;
 const MAX_SIDE = 1400;
 
@@ -74,12 +74,9 @@ export async function prepareFile(file) {
   }
 
   if (type === DOCX_TYPE || ext === 'docx') {
-    if (file.size > MAX_DOCX) throw new Error('Word fayl hajmi 5 MB dan oshmasligi kerak');
-    const mod = await import('mammoth/mammoth.browser.js');
-    const mammoth = mod.default || mod;
-    const { value } = await mammoth.extractRawText({ arrayBuffer: await readAs(file, 'readAsArrayBuffer') });
-    if (!value.trim()) throw new Error('Word faylda matn topilmadi');
-    return { kind: 'text', text: value };
+    if (file.size > MAX_DOCX) throw new Error('err.docxBig');
+    const dataUrl = await readAs(file, 'readAsDataURL');
+    return { kind: 'file', name, mimeType: DOCX_TYPE, data: dataUrl.split(',')[1] };
   }
 
   if (ext === 'doc') throw new Error("Eski .doc formati qo'llab-quvvatlanmaydi. Faylni .docx yoki PDF qilib saqlang.");
